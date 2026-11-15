@@ -1,0 +1,129 @@
+use serde::Serialize;
+
+use crate::core::result::AppResult;
+
+/// Single error taxonomy of the Rust side (D11).
+///
+/// Variants carry no paths, no SQL and no user input: messages are safe to
+/// show in the UI, while the real cause is written to the log by the layer
+/// that failed. Each variant maps to one stable `code` the UI branches on.
+#[derive(Debug, thiserror::Error)]
+pub enum AppError {
+    #[error("{message}")]
+    Validation {
+        field: &'static str,
+        message: &'static str,
+    },
+
+    #[error("That username is already taken.")]
+    UsernameTaken,
+
+    #[error("Invalid username or password.")]
+    InvalidCredentials,
+
+    #[error("The password could not be processed.")]
+    PasswordHashingFailed,
+
+    #[error("The local database is unavailable.")]
+    StorageUnavailable,
+
+    #[error("The game folder could not be prepared.")]
+    GameFolderUnavailable,
+
+    #[error("The user account or its saved data could not be deleted.")]
+    UserDeletionFailed,
+
+    #[error("The application window could not be created.")]
+    WindowUnavailable,
+}
+
+impl AppError {
+    /// A field-level rule violation raised by a domain value object.
+    pub const fn validation(field: &'static str, message: &'static str) -> Self {
+        Self::Validation { field, message }
+    }
+
+    /// Stable identifier the UI branches on. Never a sentence.
+    pub const fn code(&self) -> &'static str {
+        match self {
+            Self::Validation { .. } => "auth.validation_failed",
+            Self::UsernameTaken => "auth.username_taken",
+            Self::InvalidCredentials => "auth.invalid_credentials",
+            Self::PasswordHashingFailed => "auth.password_hashing_failed",
+            Self::StorageUnavailable => "core.storage_unavailable",
+            Self::GameFolderUnavailable => "auth.game_folder_unavailable",
+            Self::UserDeletionFailed => "auth.user_deletion_failed",
+            Self::WindowUnavailable => "core.window_unavailable",
+        }
+    }
+}
+
+/// Error body of the IPC envelope. Mirrored in `src/types/ipc.ts`.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ErrorDto {
+    pub code: String,
+    pub message: String,
+    pub detail: Option<String>,
+}
+
+impl From<&AppError> for ErrorDto {
+    fn from(error: &AppError) -> Self {
+        let detail = match error {
+            AppError::Validation { field, .. } => Some((*field).to_owned()),
+            _ => None,
+        };
+
+        Self {
+            code: error.code().to_owned(),
+            message: error.to_string(),
+            detail,
+        }
+    }
+}
+
+/// Success body of the IPC envelope.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SuccessBody<T> {
+    pub ok: bool,
+    pub data: T,
+}
+
+/// Failure body of the IPC envelope.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FailureBody {
+    pub ok: bool,
+    pub error: ErrorDto,
+}
+
+/// The envelope every command returns (D11, ADR 0003):
+/// `{ ok: true, data }` or `{ ok: false, error }`.
+#[derive(Debug, Clone, Serialize)]
+#[serde(untagged)]
+pub enum CommandResponse<T> {
+    Success(SuccessBody<T>),
+    Failure(FailureBody),
+}
+
+impl<T> CommandResponse<T> {
+    pub fn from_result(result: AppResult<T>) -> Self {
+        match result {
+            Ok(data) => Self::Success(SuccessBody { ok: true, data }),
+            Err(error) => Self::Failure(FailureBody {
+                ok: false,
+                error: ErrorDto::from(&error),
+            }),
+        }
+    }
+}
+
+/// Return type of every command.
+///
+/// Tauri requires an `async` command that takes a borrowed argument (such as
+/// `State<'_, T>`) to answer with a `Result`. The envelope already models the
+/// failure case, so a command always answers `Ok`; the `Err` variant exists
+/// only to satisfy that bound and would be an IPC transport failure produced
+/// by Tauri itself, never by a feature.
+pub type CommandOutcome<T> = Result<CommandResponse<T>, tauri::ipc::InvokeError>;

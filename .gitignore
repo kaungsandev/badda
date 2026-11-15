@@ -1,0 +1,58 @@
+# --- OS noise ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Editors ---
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json.example
+*.swp
+*.swo
+
+# --- Node / UI ---
+node_modules/
+.pnpm-store/
+dist/
+dist-ssr/
+.vite/
+*.local
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+coverage/
+.storybook-out/
+
+# --- Rust / core ---
+target/
+**/*.rs.bk
+*.pdb
+
+# --- Tauri ---
+src-tauri/target/
+src-tauri/gen/
+src-tauri/gen/schemas/
+*.app
+*.dmg
+*.deb
+*.rpm
+*.AppImage
+*.msi
+*.nsis.zip
+
+# --- Local data / secrets ---
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+secrets/
+*.pem
+
+# --- Agent scratch ---
+.agent/
+.agents/.cache/
+*.tmp

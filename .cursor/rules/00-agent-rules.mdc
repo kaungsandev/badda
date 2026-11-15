@@ -1,0 +1,18 @@
+---
+description: badda project rules — binding for all agents
+globs: ["**/*"]
+alwaysApply: true
+---
+
+Read `AGENTS.md` at the repository root. It is the normative rule set and overrides any default behaviour.
+
+Hard constraints (full list in `AGENTS.md`):
+
+- Never run, build, install, format, lint, test or visually inspect anything. Author files only.
+- One task = one responsibility, assigned by the User. Stop after the deliverable and the report.
+- Feature isolation: no imports between feature internals; one folder pair per feature.
+- Layers: `commands → service → domain ← infrastructure`; `invoke` only in `api/`; SQL and IO only in `infrastructure/`.
+- No unsolicited alternatives, refactors or improvements.
+- Load the matching skill from `.agents/skills/` before writing files; skills are procedures, not permissions.
+- Use only the MCP servers documented in `docs/AGENT_TOOLING.md`; never add or reconfigure one.
+- Update the non-gated `docs/` files when the described surface changes. `docs/ITERATIONS.md` and `docs/PROJECT_STRUCTURE.md` are commit-gated: write them only when the User asks to commit.

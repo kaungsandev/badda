@@ -1,0 +1,13 @@
+/*
+ * globals.css — the single stylesheet the bundler loads.
+ *
+ * Import order is fixed (docs/THEME.md §5): Tailwind first, then the raw
+ * palette, then the semantic tokens that map onto it. `dark` is a class on
+ * <html>, not the OS preference.
+ */
+
+@import "tailwindcss";
+@import "./palette.css";
+@import "./theme.css";
+
+@custom-variant dark (&:is(.dark *));

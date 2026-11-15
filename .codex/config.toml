@@ -1,0 +1,12 @@
+# Codex CLI project configuration.
+# Mirrors .mcp.json. See docs/AGENT_TOOLING.md.
+
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+
+[mcp_servers.filesystem]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-filesystem", "."]
+
+# Skills are read from .agents/skills/ (the open Agent Skills standard).
+# Do not add bundled system skills settings here.

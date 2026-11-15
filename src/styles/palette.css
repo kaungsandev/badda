@@ -1,0 +1,84 @@
+/*
+ * palette.css — raw color palette
+ *
+ * The ONLY file in this project allowed to contain literal color values.
+ * Five families, eleven shades each (50 → 950), generated in OKLCH so every
+ * family keeps one hue and one chroma curve across the whole range.
+ *
+ * Source colors and their anchor steps:
+ *   ink   900  #1a2634  (Dark)
+ *   pine  800  #2d4a3e  (Pine Needle)
+ *   blood 800  #6b1c2a  (Bloodlust)
+ *   stone 300  #c9b896  (Stone Guardians)
+ *   paper  50  #f5f0e6  (Open Book)
+ *
+ * Every other shade is derived from its family's hue; no color outside this
+ * file may be introduced. See docs/THEME.md and docs/adr/0006-color-system.md.
+ */
+
+@theme {
+  /* ink — Dark: cool slate. Structure, text, dark surfaces. */
+  --color-ink-50: #eff5fd;
+  --color-ink-100: #e2eaf4;
+  --color-ink-200: #ced9e5;
+  --color-ink-300: #b4c1cf;
+  --color-ink-400: #96a4b4;
+  --color-ink-500: #7b899b;
+  --color-ink-600: #627081;
+  --color-ink-700: #4c5a6a;
+  --color-ink-800: #394656;
+  --color-ink-900: #1a2634;
+  --color-ink-950: #151f2a;
+
+  /* pine — Pine Needle: primary. Actions, success, growth. */
+  --color-pine-50: #ebf8f2;
+  --color-pine-100: #deeee6;
+  --color-pine-200: #c8ddd3;
+  --color-pine-300: #acc6bb;
+  --color-pine-400: #8daa9d;
+  --color-pine-500: #719082;
+  --color-pine-600: #587769;
+  --color-pine-700: #426053;
+  --color-pine-800: #2d4a3e;
+  --color-pine-900: #1c372c;
+  --color-pine-950: #0c231a;
+
+  /* blood — Bloodlust: destructive and danger. Nothing else. */
+  --color-blood-50: #fff0f1;
+  --color-blood-100: #ffe1e2;
+  --color-blood-200: #ffc7ca;
+  --color-blood-300: #f3a8ad;
+  --color-blood-400: #da878e;
+  --color-blood-500: #c16a72;
+  --color-blood-600: #a5515a;
+  --color-blood-700: #8c3a45;
+  --color-blood-800: #6b1c2a;
+  --color-blood-900: #5a0f1f;
+  --color-blood-950: #40000f;
+
+  /* stone — Stone Guardians: secondary surfaces, borders, muted accents. */
+  --color-stone-50: #faf4e6;
+  --color-stone-100: #f1e9d7;
+  --color-stone-200: #e2d6c0;
+  --color-stone-300: #c9b896;
+  --color-stone-400: #b0a082;
+  --color-stone-500: #968665;
+  --color-stone-600: #7c6d4d;
+  --color-stone-700: #665738;
+  --color-stone-800: #524324;
+  --color-stone-900: #3b2e12;
+  --color-stone-950: #271c04;
+
+  /* paper — Open Book: light surfaces and light-mode text on dark fills. */
+  --color-paper-50: #f5f0e6;
+  --color-paper-100: #ece9e4;
+  --color-paper-200: #dad7d1;
+  --color-paper-300: #c3bfb7;
+  --color-paper-400: #a6a299;
+  --color-paper-500: #8c877e;
+  --color-paper-600: #736e65;
+  --color-paper-700: #5c5850;
+  --color-paper-800: #49453c;
+  --color-paper-900: #333029;
+  --color-paper-950: #211e18;
+}
