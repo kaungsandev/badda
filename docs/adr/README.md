@@ -12,11 +12,19 @@ A decision is changed by adding a new ADR that supersedes the old one — never 
 | 0005 | Agent tooling: portable skills and a constrained MCP set | accepted |
 | 0006 | Color system: five families, tokens only | accepted |
 | 0007 | Local player accounts: UUID identity, Argon2id, per-user game folder | accepted |
-| 0008 | Icon source: `lucide-react`, inherited colour, accessible labelling | accepted |
+| 0008 | Icon source: `lucide-react`, inherited colour, accessible labelling | superseded by ADR-0020 |
 | 0009 | Account directory: read-only `auth.list_users` | accepted |
 | 0010 | User account deletion | accepted |
 | 0011 | Ding notifications for primary actions | superseded by ADR-0012 |
 | 0012 | Ding built-in sound behavior | accepted |
+| 0013 | Randomness: `rand` behind a domain port | accepted |
+| 0014 | Cafe shift: in-memory state simulated lazily on poll | accepted |
+| 0015 | Wallet: one balance per player, credited by the core at shift close | accepted (amended by ADR-0016) |
+| 0016 | Wallet: `spend` is the second write path, used only by a purchase | accepted |
+| 0017 | Effects: one domain-scoped definition shared by every future business | accepted |
+| 0018 | Market and inventory: the market sells, the inventory owns | accepted |
+| 0019 | Menu vocabulary: cafe drink base ids live in `core` | accepted |
+| 0020 | Cafe option artwork: static SVG assets | accepted |
 
 ## Format
 

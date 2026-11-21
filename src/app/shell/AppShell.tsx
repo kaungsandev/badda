@@ -1,13 +1,15 @@
 import { useState, type ReactNode } from 'react'
-import { House, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { House, LogOut, PanelLeftClose, PanelLeftOpen, Store } from 'lucide-react'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
+import { WalletBalance } from '@/features/wallet'
 import type { AppRouteId } from '@/types/navigation'
 import type { SignedInUser } from '@/types/session'
 
 type AppShellProps = {
   readonly user: SignedInUser | null
+  readonly currentRoute: AppRouteId
   readonly onNavigate: (route: AppRouteId) => void
   readonly children: ReactNode
 }
@@ -20,7 +22,7 @@ type AppShellProps = {
  * The sidebar shows the signed-in player above a divider, then the navigation
  * links. Icons come from `lucide-react` (ADR 0008) and inherit the text colour.
  */
-export function AppShell({ user, onNavigate, children }: AppShellProps) {
+export function AppShell({ user, currentRoute, onNavigate, children }: AppShellProps) {
   const [isSidebarVisible, setIsSidebarVisible] = useState(true)
 
   return (
@@ -33,19 +35,29 @@ export function AppShell({ user, onNavigate, children }: AppShellProps) {
                 <Avatar name={user.username} className="size-10" />
                 <span className="min-w-0 flex-1 truncate text-sm font-medium">{user.username}</span>
               </div>
+              <WalletBalance userId={user.id} />
               <hr className="border-sidebar-border" />
             </>
           ) : null}
 
           <nav aria-label="Main" className="flex flex-1 flex-col gap-1 p-2">
             <Button
-              variant="ghost"
+              variant={currentRoute === 'home' ? 'secondary' : 'ghost'}
               className="justify-start"
-              aria-current="page"
+              aria-current={currentRoute === 'home' ? 'page' : undefined}
               onClick={() => onNavigate('home')}
             >
               <House aria-hidden="true" />
               Home
+            </Button>
+            <Button
+              variant={currentRoute === 'market' ? 'secondary' : 'ghost'}
+              className="justify-start"
+              aria-current={currentRoute === 'market' ? 'page' : undefined}
+              onClick={() => onNavigate('market')}
+            >
+              <Store aria-hidden="true" />
+              Market
             </Button>
           </nav>
 

@@ -1,6 +1,6 @@
 # ADR 0008 — Icon source: `lucide-react`
 
-- **Status:** accepted
+- **Status:** superseded by ADR-0020
 - **Date:** 2026-11-15
 - **Iteration:** IT-___ (pending — commit-gated)
 - **Supersedes:** —

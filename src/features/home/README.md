@@ -2,9 +2,11 @@
 
 ## Responsibility
 
-The application's home screen. The assigned scope is the screen frame only:
-the content area is intentionally empty. The navigation sidebar is not part of
-this feature — it belongs to `src/app/shell/AppShell.tsx`.
+The application's home screen. It shows the available part-time work; "Take
+Job" starts a cafe shift for the signed-in player and opens the cafe in place of
+the Home content. The shift belongs to the cafe feature and the Rust core, so
+returning to Home does not end it. The navigation sidebar is not part of this
+feature — it belongs to `src/app/shell/AppShell.tsx`.
 
 ## Public surface
 
@@ -14,24 +16,35 @@ this feature — it belongs to `src/app/shell/AppShell.tsx`.
 | --- | --- | --- |
 | `HomeScreen` | React component | `src/app/router/index.ts` |
 
-`HomeScreen` takes no props: it does not navigate and reads no shared state.
+`HomeScreen` takes `ScreenProps` from `src/types/navigation.ts`. It reads
+`user` to start a shift for that account and passes `user.id` to the cafe
+screen; it does not navigate. With no signed-in player the job button is
+disabled, because a shift must have an owner for its payout.
 
 ## Commands and events
 
-| Kind | Id | Status |
-| --- | --- | --- |
-| command | — | none; the feature does not call `invoke` |
-| event | — | none; the feature does not subscribe to events |
+None. The feature calls no command and subscribes to no event; the embedded
+cafe screen owns its own gateway.
 
 ## Owned state
 
-None. The screen is stateless.
+| State | Owner | Lifetime |
+| --- | --- | --- |
+| `isCafeOpen` — whether the cafe screen replaces the Home content | `HomeScreen` | while Home is mounted |
+
+Not persisted. The shift itself is state of the cafe feature.
+
+## Cross-feature dependency
+
+Home consumes `CafeScreen` from `src/features/cafe/index.ts` only. No other file
+of that feature is imported, and the cafe feature does not know about Home. The
+signed-in account comes from `ScreenProps`; Home does not read the wallet.
 
 ## Layers
 
 | Layer | Files |
 | --- | --- |
-| `components/` | `HomeScreen.tsx` — empty content area |
+| `components/` | `HomeScreen.tsx` — part-time work widget and cafe mount point |
 | `hooks/` | empty (`.gitkeep`) |
 | `model/` | empty (`.gitkeep`) |
 | `lib/` | empty (`.gitkeep`) |
@@ -40,5 +53,5 @@ None. The screen is stateless.
 
 ## Not implemented
 
-- No home content: no stats, no lists, no cards, no widgets.
-- No IPC command or event, no persistence.
+- No other widget, no statistics, no list, no persistence.
+- No IPC command or event of its own.

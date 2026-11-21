@@ -35,6 +35,33 @@ pub enum AppError {
 
     #[error("The application window could not be created.")]
     WindowUnavailable,
+
+    #[error("A cafe shift is already running.")]
+    CafeShiftAlreadyRunning,
+
+    #[error("No cafe shift has been started.")]
+    CafeNoShift,
+
+    #[error("This cafe shift has already finished.")]
+    CafeShiftFinished,
+
+    #[error("That order is no longer waiting.")]
+    CafeOrderNotQueued,
+
+    #[error("Finish the order you are already building first.")]
+    CafeOrderInProgress,
+
+    #[error("Pick a waiting order first.")]
+    CafeNoActiveOrder,
+
+    #[error("That is not the next component of this order.")]
+    CafeWrongComponent,
+
+    #[error("You do not have enough Kyats for this purchase.")]
+    WalletInsufficientFunds,
+
+    #[error("That product is not for sale.")]
+    MarketUnknownProduct,
 }
 
 impl AppError {
@@ -54,6 +81,15 @@ impl AppError {
             Self::GameFolderUnavailable => "auth.game_folder_unavailable",
             Self::UserDeletionFailed => "auth.user_deletion_failed",
             Self::WindowUnavailable => "core.window_unavailable",
+            Self::CafeShiftAlreadyRunning => "cafe.shift_already_running",
+            Self::CafeNoShift => "cafe.no_shift",
+            Self::CafeShiftFinished => "cafe.shift_finished",
+            Self::CafeOrderNotQueued => "cafe.order_not_queued",
+            Self::CafeOrderInProgress => "cafe.order_in_progress",
+            Self::CafeNoActiveOrder => "cafe.no_active_order",
+            Self::CafeWrongComponent => "cafe.wrong_component",
+            Self::WalletInsufficientFunds => "wallet.insufficient_funds",
+            Self::MarketUnknownProduct => "market.unknown_product",
         }
     }
 }

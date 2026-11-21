@@ -22,8 +22,9 @@ No other file in this folder is importable from outside the feature. The `api/`
 gateway is internal to the feature.
 
 `AuthScreen` takes `ScreenProps` from `src/types/navigation.ts`: it receives
-`onAuthenticated` and hands the account to it. It does not import the route
-registry and does not hold the session.
+`onAuthenticated` and hands the account to it. The same props carry the signed-in
+`user` for the shell screens; this screen ignores it and holds no session. It
+does not import the route registry.
 
 ## Commands and events
 

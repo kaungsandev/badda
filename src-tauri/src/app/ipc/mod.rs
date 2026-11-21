@@ -2,6 +2,10 @@ use tauri::ipc::Invoke;
 use tauri::Wry;
 
 use crate::features::auth::commands;
+use crate::features::cafe::commands as cafe_commands;
+use crate::features::inventory::commands as inventory_commands;
+use crate::features::market::commands as market_commands;
+use crate::features::wallet::commands as wallet_commands;
 
 /// The single invoke handler Tauri allows, aggregating one entry per command
 /// of every feature.
@@ -18,6 +22,16 @@ pub fn handler() -> impl Fn(Invoke<Wry>) -> bool + Send + Sync + 'static {
         commands::list_users::list_users,
         commands::delete_user::delete_user,
         commands::register_user::register_user,
-        commands::sign_in::sign_in
+        commands::sign_in::sign_in,
+        cafe_commands::get_menu::get_menu,
+        cafe_commands::start_shift::start_shift,
+        cafe_commands::get_shift::get_shift,
+        cafe_commands::accept_order::accept_order,
+        cafe_commands::add_component::add_component,
+        cafe_commands::abandon_shift::abandon_shift,
+        wallet_commands::get_balance::get_balance,
+        inventory_commands::list_items::list_items,
+        market_commands::list_products::list_products,
+        market_commands::purchase::purchase
     ]
 }

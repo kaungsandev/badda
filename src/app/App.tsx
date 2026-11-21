@@ -27,11 +27,11 @@ export function App() {
 
   const screen =
     route.chrome === 'shell' ? (
-      <AppShell user={user} onNavigate={navigate}>
-        <Screen navigate={navigate} onAuthenticated={handleAuthenticated} />
+      <AppShell user={user} currentRoute={route.id} onNavigate={navigate}>
+        <Screen navigate={navigate} onAuthenticated={handleAuthenticated} user={user} />
       </AppShell>
     ) : (
-      <Screen navigate={navigate} onAuthenticated={handleAuthenticated} />
+      <Screen navigate={navigate} onAuthenticated={handleAuthenticated} user={user} />
     )
 
   return (

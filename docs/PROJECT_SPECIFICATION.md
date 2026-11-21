@@ -74,9 +74,16 @@ Companion documents: `AGENTS.md` (agent rules), `docs/PROJECT_STRUCTURE.md` (dir
 | D25 | Color system | **Five families only** — `ink` `pine` `blood` `stone` `paper`, 11 shades each (50–950), OKLCH-derived; supplied hexes pinned at ink 900, pine 800, blood 800, stone 300, paper 50 | Verified palette, exact match to the User's colors |
 | D26 | Color authority | Literal colors only in `src/styles/palette.css`; components use semantic tokens from `src/styles/theme.css` | One source of truth, provable by grep |
 | D27 | Local player accounts | Unique username, UUID v4 identity, Argon2id password hash, one game folder at `<app-data>/users/<uuid>/` (ADR 0007) | Player data stays offline and identity-safe |
-| D28 | Icons | **`lucide-react`** as the only icon source, imported by name; inherited colour, decorative icons `aria-hidden`, icon-only controls carry `aria-label` (ADR 0008) | One stroke language, no hand-drawn path drift |
+| D28 | Icons | **`lucide-react`** supplies application icons, imported by name; inherited colour, decorative icons `aria-hidden`, icon-only controls carry `aria-label` (ADR 0008). Cafe menu option artwork uses the supplied static SVG assets in `public/cafe/icons/` (ADR 0020). | One stroke language for application icons; individual artwork for cafe options |
 | D29 | User account deletion | A confirmed account deletion attempts to remove both its database row and game folder; deletion has no undo (ADR 0010) | A failure in either storage operation does not prevent attempting the other |
 | D30 | Primary-action notifications | **Ding** (`@yusufceng1z/ding-react`) is the shared source for asynchronous primary-action feedback, with built-in sound enabled (ADR 0011, ADR 0012) | Loading, success and failure share one accessible notification surface; loading toasts are silent |
+| D31 | Randomness | **`rand` 0.10**, reached only through the `RandomSource` domain port (ADR 0013) | One dependency at the workspace edge; the rules stay generator-agnostic |
+| D32 | Cafe shift timing | In-memory shift simulated lazily on poll; the UI reads `cafe.get_shift`; no background task and no event (ADR 0014) | No runtime timer or push contract for state that is not persisted |
+| D33 | Player wallet | One balance per account in `wallet_balances`, written only by the core — credited at cafe shift close and debited by a market purchase — and read by any feature through `core::traits::WalletPort`; the UI supplies the player id and cannot mint or drain money (ADR 0015, amended by ADR 0016) | Money has one owner, one storage location and one controlling layer |
+| D34 | Wallet spending | `WalletPort::spend` debits with one conditional `UPDATE`, answers `wallet.insufficient_funds` when the balance is short, is called only by the market, and is refunded through `credit` when a grant fails (ADR 0016) | Purchases need a debit without giving the UI a write path |
+| D35 | Effect engine | Domain-scoped `EffectDefinition` in `core::effects` — target, flat/percent, signed value, chance, stacking; inert outside its own domain; no evaluator yet (ADR 0017) | One structure serves every future business |
+| D36 | Market and inventory | Two feature pairs: `market` sells a static MMK catalogue through `market.purchase` (wallet spend, then inventory grant); `inventory` owns `owned_items` with `remaining_cups`; linked by `core::traits::InventoryPort` (ADR 0018) | Buying and owning evolve separately with one owner per table |
+| D37 | Menu vocabulary | The eleven cafe base ids live in `core::menu`; the cafe keeps prices and display data; the market references the same constants (ADR 0019) | One source for ids that two features read |
 
 ---
 
@@ -234,3 +241,9 @@ A feature counts as done when the User confirms all of the following. The agent 
 | — | D27 added with ADR 0007: local player accounts (UUID identity, Argon2id, per-user game folder). Accounts move from §1.2 to §1.1. |
 | — | Commit-gated records: `docs/ITERATIONS.md` and `docs/PROJECT_STRUCTURE.md` are written only on a commit task (`AGENTS.md` §7.2). |
 | — | D28 added with ADR 0008: `lucide-react` as the single icon source. |
+| — | D31–D32 added with ADRs 0013 and 0014: `rand` behind the `RandomSource` port, and the cafe shift simulated lazily on poll. |
+| — | D33 added with ADR 0015: one wallet per account, credited by the core at shift close, read through the `WalletPort`. |
+| — | D34 added with ADR 0016: `WalletPort::spend` for market purchases, with `wallet.insufficient_funds` and a refund path for a failed grant. |
+| — | D35 added with ADR 0017: domain-scoped effect definitions in `core::effects` with target, flat/percent, signed value, chance and stacking; no evaluator yet. |
+| — | D36 added with ADR 0018: the market sells a static MMK catalogue, the inventory owns purchased items in `owned_items`, linked by `InventoryPort`. |
+| — | D37 added with ADR 0019: the cafe drink base ids move to `core::menu` so the market can reference them without importing the cafe. |
