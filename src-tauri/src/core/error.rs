@@ -62,6 +62,21 @@ pub enum AppError {
 
     #[error("That product is not for sale.")]
     MarketUnknownProduct,
+
+    #[error("That skill does not exist.")]
+    SkillUnknown,
+
+    #[error("That skill is still being learned.")]
+    SkillLearningInProgress,
+
+    #[error("The price of that skill level cannot be calculated.")]
+    SkillCostOverflow,
+
+    #[error("That skill level cannot be reached.")]
+    SkillLevelOverflow,
+
+    #[error("The current time is unavailable.")]
+    SkillClockUnavailable,
 }
 
 impl AppError {
@@ -90,6 +105,11 @@ impl AppError {
             Self::CafeWrongComponent => "cafe.wrong_component",
             Self::WalletInsufficientFunds => "wallet.insufficient_funds",
             Self::MarketUnknownProduct => "market.unknown_product",
+            Self::SkillUnknown => "skills.unknown_skill",
+            Self::SkillLearningInProgress => "skills.learning_in_progress",
+            Self::SkillCostOverflow => "skills.cost_unavailable",
+            Self::SkillLevelOverflow => "skills.level_unavailable",
+            Self::SkillClockUnavailable => "skills.clock_unavailable",
         }
     }
 }

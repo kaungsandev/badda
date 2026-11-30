@@ -1,8 +1,8 @@
 //! Effect definitions shared by every business (ADR 0017).
 //!
-//! A product carries a list of these while the item exists. Nothing evaluates
-//! them in this iteration: they ship as data, and the first consumer arrives
-//! with the player's own shop.
+//! A product carries a list of these while the item exists; skills own another
+//! set of definitions. No feature applies an effect to a game stat here:
+//! [`resolve_payout_percent`] only sums flat additive points (ADR 0021).
 //!
 //! The kernel holds no random generator. A feature that resolves a chance rolls
 //! with its own `RandomSource` (ADR 0013) and passes the value to
@@ -21,6 +21,8 @@ pub enum EffectTarget {
     BrewSpeed,
     WasteChance,
     SalePrice,
+    /// Percentage points added to the cafe payout rate (ADR 0021).
+    PayoutPercent,
 }
 
 /// How `value` is interpreted by the consumer.
@@ -79,6 +81,7 @@ impl EffectTarget {
             Self::BrewSpeed => "brew_speed",
             Self::WasteChance => "waste_chance",
             Self::SalePrice => "sale_price",
+            Self::PayoutPercent => "payout_percent",
         }
     }
 }
@@ -108,4 +111,36 @@ impl StackingRule {
 /// holds a generator (ADR 0017 rule 10).
 pub const fn roll_applies(chance_percent: u8, roll: u8) -> bool {
     roll < chance_percent
+}
+
+/// The flat points one definition contributes at `level` (ADR 0021).
+///
+/// Level *L* contributes *L* times the level-1 value. Saturation keeps an
+/// unbounded level from wrapping the signed value.
+pub const fn points_at_level(value: i32, level: u32) -> i32 {
+    let level = if level > i32::MAX as u32 {
+        i32::MAX
+    } else {
+        level as i32
+    };
+
+    value.saturating_mul(level)
+}
+
+/// Total `PayoutPercent` points for one domain at `level` (ADR 0021).
+///
+/// Only flat, additive, cafe definitions are counted. Chance is not consulted:
+/// the caller owns the roll; learned skills always apply.
+pub fn resolve_payout_percent(effects: &[EffectDefinition], level: u32) -> i32 {
+    effects
+        .iter()
+        .filter(|effect| {
+            effect.domain == EffectDomain::Cafe
+                && effect.target == EffectTarget::PayoutPercent
+                && effect.operation == EffectOperation::Flat
+                && effect.stacking == StackingRule::Add
+        })
+        .fold(0_i32, |sum, effect| {
+            sum.saturating_add(points_at_level(effect.value, level))
+        })
 }

@@ -17,7 +17,7 @@ use super::recipe::ActiveOrder;
 pub const SHIFT_LENGTH: Duration = Duration::from_secs(10 * 60);
 
 /// Cups that must be served for the full payout.
-pub const TARGET_ORDERS: u32 = 50;
+pub const TARGET_ORDERS: u32 = 25;
 
 /// Waiting tickets the counter holds. The cup being built is not counted.
 pub const QUEUE_CAPACITY: usize = 5;
@@ -199,7 +199,7 @@ impl Shift {
     }
 
     /// One percent of the served revenue, floored, then halved when fewer than
-    /// fifty cups were served or the shift was left early.
+    /// twenty-five cups were served or the shift was left early.
     pub fn payout(&self) -> u64 {
         let share = self.revenue.saturating_mul(PAYOUT_PERCENT) / 100;
 

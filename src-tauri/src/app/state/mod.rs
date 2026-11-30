@@ -8,6 +8,7 @@ use crate::features::auth;
 use crate::features::cafe::{self, CafeHandle};
 use crate::features::inventory::{self, InventoryHandle};
 use crate::features::market::{self, MarketHandle};
+use crate::features::skills::{self, SkillsHandle};
 use crate::features::wallet::{self, WalletHandle};
 
 /// Mounts every feature's state behind its port from `core::traits`.
@@ -17,12 +18,14 @@ use crate::features::wallet::{self, WalletHandle};
 /// function: they receive the port as `State<'_, Arc<dyn AuthPort>>`.
 ///
 /// The wallet is mounted before the cafe because the cafe pays into it
-/// (ADR 0015). The inventory is mounted before the market because a purchase
-/// grants into it (ADR 0018). Every feature opens the same SQLite file; `auth`
-/// runs first so the `users` table exists when the others create their tables.
+/// (ADR 0015) and before the skills because learning spends from it (ADR 0022).
+/// The inventory is mounted before the market because a purchase grants into it
+/// (ADR 0018). Every feature opens the same SQLite file; `auth` runs first so
+/// the `users` table exists when the others create their tables.
 pub fn mount(app: &tauri::App) -> AppResult<()> {
     let auth: Arc<dyn AuthPort> = Arc::new(auth::state(app.handle())?);
     let wallet: WalletHandle = Arc::new(wallet::state(app.handle())?);
+    let skills: SkillsHandle = Arc::new(skills::state(app.handle(), wallet.clone())?);
     let inventory: InventoryHandle = Arc::new(inventory::state(app.handle())?);
     let cafe: CafeHandle = Arc::new(cafe::state(wallet.clone()));
 
@@ -31,6 +34,7 @@ pub fn mount(app: &tauri::App) -> AppResult<()> {
 
     app.manage(auth);
     app.manage(wallet);
+    app.manage(skills);
     app.manage(inventory);
     app.manage(cafe);
     app.manage(market);

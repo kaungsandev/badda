@@ -38,7 +38,7 @@ export function HomeScreen({ user }: ScreenProps) {
             <Briefcase aria-hidden="true" />
             Part-Time Work
           </CardTitle>
-          <CardDescription>Cafe — a 10:00 shift, 50 cups target.</CardDescription>
+          <CardDescription>Cafe — a 10 min shift, 25 cups target.</CardDescription>
         </CardHeader>
         <CardContent>
           <Button

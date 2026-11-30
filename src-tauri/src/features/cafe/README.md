@@ -119,8 +119,8 @@ Events: none. There is no background ticker; the UI polls `cafe.get_shift`
 | At most five tickets wait; the active cup is not counted; a further arrival is discarded without a penalty | `domain/shift.rs` |
 | One cup is built at a time | `domain/shift.rs` |
 | The shift closes at ten minutes and discards waiting and active orders | `domain/shift.rs`, `service/cafe_service.rs` |
-| Serving adds the ticket price to the revenue; orders beyond the target still pay | `domain/shift.rs` |
-| Payout is one percent of the revenue, floored, halved below fifty served or when the shift is left early | `domain/shift.rs` |
+| The shift target is 25 cups; serving adds the ticket price to the revenue and orders beyond the target still pay | `domain/shift.rs` |
+| Payout is one percent of the revenue, floored, halved below twenty-five served or when the shift is left early | `domain/shift.rs` |
 | Only one shift runs; a finished shift is replaced by the next `start_shift` | `service/cafe_service.rs` |
 | The shift belongs to the `userId` passed to `start_shift` | `service/cafe_service.rs` |
 | Closing the shift credits its payout once to that account's wallet through `WalletPort` | `service/cafe_service.rs` (ADR 0015) |

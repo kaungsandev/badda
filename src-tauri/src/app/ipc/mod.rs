@@ -5,6 +5,7 @@ use crate::features::auth::commands;
 use crate::features::cafe::commands as cafe_commands;
 use crate::features::inventory::commands as inventory_commands;
 use crate::features::market::commands as market_commands;
+use crate::features::skills::commands as skills_commands;
 use crate::features::wallet::commands as wallet_commands;
 
 /// The single invoke handler Tauri allows, aggregating one entry per command
@@ -32,6 +33,8 @@ pub fn handler() -> impl Fn(Invoke<Wry>) -> bool + Send + Sync + 'static {
         wallet_commands::get_balance::get_balance,
         inventory_commands::list_items::list_items,
         market_commands::list_products::list_products,
-        market_commands::purchase::purchase
+        market_commands::purchase::purchase,
+        skills_commands::list_skills::list_skills,
+        skills_commands::learn_skill::learn_skill
     ]
 }

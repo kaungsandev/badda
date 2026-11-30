@@ -1,6 +1,6 @@
 # ADR 0016 — Wallet: `spend` is the second write path, used only by a purchase
 
-- **Status:** accepted
+- **Status:** superseded by ADR-0022
 - **Date:** 2026-11-20
 - **Iteration:** IT-___ (pending — commit-gated)
 - **Supersedes:** — (amends ADR 0015 rules 4 and 6)

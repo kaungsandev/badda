@@ -20,11 +20,14 @@ A decision is changed by adding a new ADR that supersedes the old one — never 
 | 0013 | Randomness: `rand` behind a domain port | accepted |
 | 0014 | Cafe shift: in-memory state simulated lazily on poll | accepted |
 | 0015 | Wallet: one balance per player, credited by the core at shift close | accepted (amended by ADR-0016) |
-| 0016 | Wallet: `spend` is the second write path, used only by a purchase | accepted |
+| 0016 | Wallet: `spend` is the second write path, used only by a purchase | superseded by ADR-0022 |
 | 0017 | Effects: one domain-scoped definition shared by every future business | accepted |
 | 0018 | Market and inventory: the market sells, the inventory owns | accepted |
 | 0019 | Menu vocabulary: cafe drink base ids live in `core` | accepted |
 | 0020 | Cafe option artwork: static SVG assets | accepted |
+| 0021 | PayoutPercent: cafe payout-rate effect target | accepted |
+| 0022 | Wallet spend callers: market purchases and skill learning | accepted (supersedes ADR-0016) |
+| 0023 | Skills: a learnable catalogue with unbounded levels | accepted |
 
 ## Format
 
