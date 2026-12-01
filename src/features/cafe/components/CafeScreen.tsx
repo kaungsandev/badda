@@ -4,8 +4,10 @@ import { ArrowLeft, Coffee, House, Square } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 
 import { ActiveCup } from './ActiveCup'
+import { CafeBackgroundMusic } from './CafeBackgroundMusic'
 import { ShiftResult } from './ShiftResult'
 import { TicketQueue } from './TicketQueue'
+import { useCafeBackgroundMusic } from '../hooks/useCafeBackgroundMusic'
 import { useCafeShift } from '../hooks/useCafeShift'
 import { formatAmount, formatClock } from '../lib/format'
 import type { Shift } from '../model/types'
@@ -20,6 +22,10 @@ type CafeScreenProps = {
 type CafeLayoutProps = {
   readonly shift: Shift | null
   readonly isBusy: boolean
+  readonly isMusicPlaying: boolean
+  readonly musicVolume: number
+  readonly onToggleMusic: () => void
+  readonly onMusicVolumeChange: (volume: number) => void
   readonly onExit: () => void
   readonly onEndShiftEarly: () => void
   readonly children: ReactNode
@@ -28,6 +34,10 @@ type CafeLayoutProps = {
 function CafeLayout({
   shift,
   isBusy,
+  isMusicPlaying,
+  musicVolume,
+  onToggleMusic,
+  onMusicVolumeChange,
   onExit,
   onEndShiftEarly,
   children,
@@ -77,6 +87,12 @@ function CafeLayout({
         ) : null}
 
         <div className="flex flex-wrap items-center gap-2">
+          <CafeBackgroundMusic
+            isPlaying={isMusicPlaying}
+            volume={musicVolume}
+            onToggle={onToggleMusic}
+            onVolumeChange={onMusicVolumeChange}
+          />
           <span
             className={`rounded-full px-3 py-1.5 text-[0.68rem] font-semibold ${
               isRunning ? 'bg-primary/10 text-primary' : 'bg-secondary text-secondary-foreground'
@@ -132,6 +148,12 @@ export function CafeScreen({ userId, onExit }: CafeScreenProps) {
     reload,
   } = useCafeShift(userId)
 
+  const {
+    isPlaying: isMusicPlaying,
+    volume: musicVolume,
+    toggle: toggleMusic,
+    setVolume: setMusicVolume,
+  } = useCafeBackgroundMusic()
   const autoStarted = useRef(false)
 
   useEffect(() => {
@@ -151,6 +173,10 @@ export function CafeScreen({ userId, onExit }: CafeScreenProps) {
       <CafeLayout
         shift={null}
         isBusy={isBusy}
+        isMusicPlaying={isMusicPlaying}
+        musicVolume={musicVolume}
+        onToggleMusic={toggleMusic}
+        onMusicVolumeChange={setMusicVolume}
         onExit={onExit}
         onEndShiftEarly={() => void endShiftEarly()}
       >
@@ -170,6 +196,10 @@ export function CafeScreen({ userId, onExit }: CafeScreenProps) {
       <CafeLayout
         shift={null}
         isBusy={isBusy}
+        isMusicPlaying={isMusicPlaying}
+        musicVolume={musicVolume}
+        onToggleMusic={toggleMusic}
+        onMusicVolumeChange={setMusicVolume}
         onExit={onExit}
         onEndShiftEarly={() => void endShiftEarly()}
       >
@@ -204,6 +234,10 @@ export function CafeScreen({ userId, onExit }: CafeScreenProps) {
       <CafeLayout
         shift={null}
         isBusy={isBusy}
+        isMusicPlaying={isMusicPlaying}
+        musicVolume={musicVolume}
+        onToggleMusic={toggleMusic}
+        onMusicVolumeChange={setMusicVolume}
         onExit={onExit}
         onEndShiftEarly={() => void endShiftEarly()}
       >
@@ -242,6 +276,10 @@ export function CafeScreen({ userId, onExit }: CafeScreenProps) {
       <CafeLayout
         shift={shift}
         isBusy={isBusy}
+        isMusicPlaying={isMusicPlaying}
+        musicVolume={musicVolume}
+        onToggleMusic={toggleMusic}
+        onMusicVolumeChange={setMusicVolume}
         onExit={onExit}
         onEndShiftEarly={() => void endShiftEarly()}
       >
@@ -256,6 +294,10 @@ export function CafeScreen({ userId, onExit }: CafeScreenProps) {
     <CafeLayout
       shift={shift}
       isBusy={isBusy}
+      isMusicPlaying={isMusicPlaying}
+      musicVolume={musicVolume}
+      onToggleMusic={toggleMusic}
+      onMusicVolumeChange={setMusicVolume}
       onExit={onExit}
       onEndShiftEarly={() => void endShiftEarly()}
     >

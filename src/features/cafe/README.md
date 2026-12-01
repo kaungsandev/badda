@@ -14,6 +14,9 @@ The shift belongs to the signed-in account. When it closes, the core credits
 that account's wallet (ADR 0015) and shows one short Ding notification with the
 cups served and the amount earned. The card below it carries the same summary.
 
+The screen header carries the Cafe background music player. The audio file is
+Cafe-only and lives at `public/cafe/audio/cafe-bgm.mp3`.
+
 ## Public surface
 
 `index.ts` exports exactly:
@@ -111,6 +114,12 @@ instead of the full failure message.
   error messages.
 - "End shift early" calls `cafe.abandon_shift` and shows the halved payout.
   "Back to Home" only closes the screen.
+- The header plays `/cafe/audio/cafe-bgm.mp3` on open and loops it while the
+  Cafe screen is mounted. Only the music icon is shown until it is hovered,
+  focused or clicked; that reveals the status, volume slider and play/stop
+  control. The icon pulses while playing. Volume starts at 1 and applies to
+  the audio element immediately. Stopping rewinds the track. Leaving the Cafe
+  pauses it. A refused autoplay leaves the control stopped and usable.
 - The payout is credited to the shift owner's wallet by the core when the shift
   closes, whether it ran out or was ended early. The screen shows the amount; it
   never writes the balance.
@@ -134,6 +143,7 @@ instead of the full failure message.
 | State | Owner | Lifetime |
 | --- | --- | --- |
 | Catalogue, shift snapshot, busy flag, last observed status | `hooks/useCafeShift.ts` | while the screen is open |
+| Music playback state, volume and audio element | `hooks/useCafeBackgroundMusic.ts` | while the Cafe screen is mounted |
 | Open/closed cafe screen | `home` feature | while Home is mounted |
 
 The core is authoritative for the shift: the UI holds a projection that is
@@ -146,8 +156,8 @@ refetched on every poll and every command.
 | `api/` | `types.ts` (DTO mirror), `client.ts` (wrappers + mappers) |
 | `model/` | `types.ts`, `failure.ts` |
 | `lib/` | `steps.ts` (step names, catalogue lookup), `format.ts` (clock, amounts), `notifications.ts` (shift summary, short wrong-option toast) |
-| `hooks/` | `useCafeShift.ts` |
-| `components/` | `CafeScreen.tsx`, `TicketQueue.tsx`, `ActiveCup.tsx`, `CupPreview.tsx`, `ShiftResult.tsx` |
+| `hooks/` | `useCafeShift.ts`, `useCafeBackgroundMusic.ts` |
+| `components/` | `CafeScreen.tsx`, `CafeBackgroundMusic.tsx`, `TicketQueue.tsx`, `ActiveCup.tsx`, `CupPreview.tsx`, `ShiftResult.tsx` |
 | `index.ts` | exports `CafeScreen` |
 
 ## Not implemented

@@ -116,7 +116,7 @@ impl SkillRepository for SqliteSkillRepository {
             AppError::StorageUnavailable
         })?;
 
-        let pending_level = optional_i64(progress.pending_level())?;
+        let pending_level = progress.pending_level().map(i64::from);
         let pending_started_at = optional_i64(progress.pending_started_at())?;
 
         connection

@@ -17,7 +17,9 @@ type AppShellProps = {
 /**
  * Application chrome for screens that need navigation: a collapsible
  * sidebar on the left, a toggle in the content header, and the screen in the
- * remaining area. It knows route ids, not screens.
+ * remaining area. It knows route ids, not screens. It is fixed to the window,
+ * and the sidebar and content area each scroll vertically on their own;
+ * scrolling never chains to the window.
  *
  * The sidebar shows the signed-in player above a divider, then the navigation
  * links. Icons come from `lucide-react` (ADR 0008) and inherit the text colour.
@@ -26,9 +28,9 @@ export function AppShell({ user, currentRoute, onNavigate, children }: AppShellP
   const [isSidebarVisible, setIsSidebarVisible] = useState(true)
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
+    <div className="fixed inset-0 flex overflow-clip bg-background text-foreground">
       {isSidebarVisible ? (
-        <aside className="flex w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
+        <aside className="flex w-60 shrink-0 flex-col overflow-y-auto overscroll-contain border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
           {user ? (
             <>
               <div className="flex items-center gap-3 px-3 py-3">
@@ -74,7 +76,7 @@ export function AppShell({ user, currentRoute, onNavigate, children }: AppShellP
         </aside>
       ) : null}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center border-b border-border px-4">
           <Button
             variant="ghost"
@@ -90,7 +92,7 @@ export function AppShell({ user, currentRoute, onNavigate, children }: AppShellP
             )}
           </Button>
         </header>
-        <main className="flex-1 p-6">{children}</main>
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6">{children}</main>
       </div>
     </div>
   )
