@@ -7,4 +7,6 @@
 export type SignedInUser = {
   readonly id: string
   readonly username: string
+  /** IANA timezone stored with the account (ADR 0025). */
+  readonly timezone: string
 }

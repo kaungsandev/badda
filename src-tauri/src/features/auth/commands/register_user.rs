@@ -6,9 +6,10 @@ use crate::core::error::{CommandOutcome, CommandResponse};
 use crate::core::result::AppResult;
 use crate::core::traits::AuthPort;
 
-use crate::features::auth::dto::{CredentialsDto, UserDto};
+use crate::features::auth::dto::{RegisterRequestDto, UserDto};
 
-/// `auth.register_user` — create an account, hashed password and game folder.
+/// `auth.register_user` — create an account, hashed password, timezone and
+/// game folder.
 ///
 /// Thin adapter: deserialise, call one service method, map to the DTO. Every
 /// rule lives in `service::AuthService::register`.
@@ -20,10 +21,10 @@ use crate::features::auth::dto::{CredentialsDto, UserDto};
 #[tauri::command(rename = "auth.register_user")]
 pub async fn register_user(
     auth: State<'_, Arc<dyn AuthPort>>,
-    request: CredentialsDto,
+    request: RegisterRequestDto,
 ) -> CommandOutcome<UserDto> {
     let result: AppResult<UserDto> = auth
-        .register(&request.username, &request.password)
+        .register(&request.username, &request.password, &request.timezone)
         .map(UserDto::from);
 
     Ok(CommandResponse::from_result(result))

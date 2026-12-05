@@ -12,7 +12,10 @@ const DATABASE_FILE_NAME: &str = "badda.sqlite3";
 
 /// Numbered migrations, in order (D10). Append only: an entry is never edited
 /// or reordered once it has run on a user's machine.
-const MIGRATIONS: &[&str] = &[include_str!("../../../../migrations/0001_create_users.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../../../../migrations/0001_create_users.sql"),
+    include_str!("../../../../migrations/0002_add_user_timezone.sql"),
+];
 
 /// Opens the database, applies pending migrations and returns the connection.
 ///

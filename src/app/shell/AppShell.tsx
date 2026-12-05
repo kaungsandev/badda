@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { House, LogOut, PanelLeftClose, PanelLeftOpen, Store } from 'lucide-react'
+import { Dices, House, Landmark, LogOut, PanelLeftClose, PanelLeftOpen, Store } from 'lucide-react'
 
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
@@ -53,6 +53,15 @@ export function AppShell({ user, currentRoute, onNavigate, children }: AppShellP
               Home
             </Button>
             <Button
+              variant={currentRoute === 'bank' ? 'secondary' : 'ghost'}
+              className="justify-start"
+              aria-current={currentRoute === 'bank' ? 'page' : undefined}
+              onClick={() => onNavigate('bank')}
+            >
+              <Landmark aria-hidden="true" />
+              Bank
+            </Button>
+            <Button
               variant={currentRoute === 'market' ? 'secondary' : 'ghost'}
               className="justify-start"
               aria-current={currentRoute === 'market' ? 'page' : undefined}
@@ -60,6 +69,15 @@ export function AppShell({ user, currentRoute, onNavigate, children }: AppShellP
             >
               <Store aria-hidden="true" />
               Market
+            </Button>
+            <Button
+              variant={currentRoute === 'za' ? 'secondary' : 'ghost'}
+              className="justify-start"
+              aria-current={currentRoute === 'za' ? 'page' : undefined}
+              onClick={() => onNavigate('za')}
+            >
+              <Dices aria-hidden="true" />
+              Za
             </Button>
           </nav>
 

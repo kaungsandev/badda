@@ -1,8 +1,10 @@
 import { useState, type ComponentType } from 'react'
 
 import { AuthScreen } from '@/features/auth'
+import { BankScreen } from '@/features/bank'
 import { HomeScreen } from '@/features/home'
 import { MarketScreen } from '@/features/market'
+import { ZaScreen } from '@/features/za'
 import type { AppRouteId, ScreenProps } from '@/types/navigation'
 
 /**
@@ -23,7 +25,9 @@ export type AppRoute = {
 export const routes: readonly AppRoute[] = [
   { id: 'auth', chrome: 'bare', Component: AuthScreen },
   { id: 'home', chrome: 'shell', Component: HomeScreen },
+  { id: 'bank', chrome: 'shell', Component: BankScreen },
   { id: 'market', chrome: 'shell', Component: MarketScreen },
+  { id: 'za', chrome: 'shell', Component: ZaScreen },
 ]
 
 export const DEFAULT_ROUTE_ID: AppRouteId = 'auth'

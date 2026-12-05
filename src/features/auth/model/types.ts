@@ -2,6 +2,8 @@
 export type Credentials = {
   username: string
   password: string
+  /** IANA zone stored with a new account (ADR 0025); ignored on sign-in. */
+  timezone: string
 }
 
 export type CredentialField = keyof Credentials

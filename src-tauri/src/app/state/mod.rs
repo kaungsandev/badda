@@ -5,11 +5,13 @@ use tauri::Manager;
 use crate::core::result::AppResult;
 use crate::core::traits::{AuthPort, InventoryPort};
 use crate::features::auth;
+use crate::features::bank::{self, BankHandle};
 use crate::features::cafe::{self, CafeHandle};
 use crate::features::inventory::{self, InventoryHandle};
 use crate::features::market::{self, MarketHandle};
 use crate::features::skills::{self, SkillsHandle};
 use crate::features::wallet::{self, WalletHandle};
+use crate::features::za::{self, ZaHandle};
 
 /// Mounts every feature's state behind its port from `core::traits`.
 ///
@@ -31,6 +33,8 @@ pub fn mount(app: &tauri::App) -> AppResult<()> {
 
     let inventory_port: Arc<dyn InventoryPort> = inventory.clone();
     let market: MarketHandle = Arc::new(market::state(wallet.clone(), inventory_port));
+    let za: ZaHandle = Arc::new(za::state(wallet.clone()));
+    let bank: BankHandle = Arc::new(bank::state(app.handle(), wallet.clone(), auth.clone())?);
 
     app.manage(auth);
     app.manage(wallet);
@@ -38,6 +42,8 @@ pub fn mount(app: &tauri::App) -> AppResult<()> {
     app.manage(inventory);
     app.manage(cafe);
     app.manage(market);
+    app.manage(za);
+    app.manage(bank);
 
     Ok(())
 }

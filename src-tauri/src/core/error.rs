@@ -21,6 +21,9 @@ pub enum AppError {
     #[error("Invalid username or password.")]
     InvalidCredentials,
 
+    #[error("That account no longer exists.")]
+    AccountNotFound,
+
     #[error("The password could not be processed.")]
     PasswordHashingFailed,
 
@@ -77,6 +80,39 @@ pub enum AppError {
 
     #[error("The current time is unavailable.")]
     SkillClockUnavailable,
+
+    #[error("That fixed plan does not exist.")]
+    BankUnknownPlan,
+
+    #[error("The regular saving balance is too low.")]
+    BankInsufficientSavings,
+
+    #[error("A loan is already active.")]
+    BankLoanAlreadyActive,
+
+    #[error("There is no active loan.")]
+    BankNoActiveLoan,
+
+    #[error("That loan is above the limit.")]
+    BankLoanLimitExceeded,
+
+    #[error("The current time is unavailable.")]
+    BankClockUnavailable,
+
+    #[error("There is no blackjack hand in progress.")]
+    ZaNoActiveHand,
+
+    #[error("Finish the blackjack hand in progress first.")]
+    ZaHandInProgress,
+
+    #[error("That blackjack move is not available right now.")]
+    ZaActionNotAllowed,
+
+    #[error("Place a blackjack bet of at least 1 Ks.")]
+    ZaInvalidBet,
+
+    #[error("The blackjack deck is exhausted.")]
+    ZaDeckExhausted,
 }
 
 impl AppError {
@@ -91,6 +127,7 @@ impl AppError {
             Self::Validation { .. } => "auth.validation_failed",
             Self::UsernameTaken => "auth.username_taken",
             Self::InvalidCredentials => "auth.invalid_credentials",
+            Self::AccountNotFound => "auth.account_not_found",
             Self::PasswordHashingFailed => "auth.password_hashing_failed",
             Self::StorageUnavailable => "core.storage_unavailable",
             Self::GameFolderUnavailable => "auth.game_folder_unavailable",
@@ -110,6 +147,17 @@ impl AppError {
             Self::SkillCostOverflow => "skills.cost_unavailable",
             Self::SkillLevelOverflow => "skills.level_unavailable",
             Self::SkillClockUnavailable => "skills.clock_unavailable",
+            Self::BankUnknownPlan => "bank.unknown_plan",
+            Self::BankInsufficientSavings => "bank.insufficient_savings",
+            Self::BankLoanAlreadyActive => "bank.loan_already_active",
+            Self::BankNoActiveLoan => "bank.no_active_loan",
+            Self::BankLoanLimitExceeded => "bank.loan_limit_exceeded",
+            Self::BankClockUnavailable => "bank.clock_unavailable",
+            Self::ZaNoActiveHand => "za.no_active_hand",
+            Self::ZaHandInProgress => "za.hand_in_progress",
+            Self::ZaActionNotAllowed => "za.action_not_allowed",
+            Self::ZaInvalidBet => "za.invalid_bet",
+            Self::ZaDeckExhausted => "za.deck_exhausted",
         }
     }
 }

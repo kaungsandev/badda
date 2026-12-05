@@ -2,7 +2,13 @@ import { invokeCommand } from '@/lib/ipc'
 import type { SignedInUser } from '@/types/session'
 
 import type { Credentials } from '../model/types'
-import type { CredentialsDto, DeleteUserRequestDto, DeletedUserDto, UserDto } from './types'
+import type {
+  CredentialsDto,
+  DeleteUserRequestDto,
+  DeletedUserDto,
+  RegisterRequestDto,
+  UserDto,
+} from './types'
 
 /**
  * Command ids of the `auth` feature. `<feature>.<verb>_<noun>` (§6).
@@ -17,11 +23,19 @@ export const AUTH_COMMANDS = {
 
 /** Boundary mapping: the DTO shape is the wire contract, not the UI model. */
 function toSignedInUser(dto: UserDto): SignedInUser {
-  return { id: dto.id, username: dto.username }
+  return { id: dto.id, username: dto.username, timezone: dto.timezone }
 }
 
 function toCredentialsDto(credentials: Credentials): CredentialsDto {
   return { username: credentials.username, password: credentials.password }
+}
+
+function toRegisterRequestDto(credentials: Credentials): RegisterRequestDto {
+  return {
+    username: credentials.username,
+    password: credentials.password,
+    timezone: credentials.timezone,
+  }
 }
 
 /**
@@ -45,12 +59,12 @@ export async function deleteUser(userId: string): Promise<string> {
 }
 
 /**
- * Creates an account: row in SQLite, Argon2id hash, game folder on disk.
+ * Creates an account: row in SQLite, Argon2id hash, timezone, game folder.
  * Rejects with `IpcError`; `auth.username_taken` means the name is in use.
  */
 export async function registerUser(credentials: Credentials): Promise<SignedInUser> {
   const user = await invokeCommand<UserDto>(AUTH_COMMANDS.registerUser, {
-    request: toCredentialsDto(credentials),
+    request: toRegisterRequestDto(credentials),
   })
 
   return toSignedInUser(user)

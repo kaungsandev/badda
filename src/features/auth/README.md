@@ -3,10 +3,11 @@
 ## Responsibility
 
 The application start page. It lists the accounts that already exist on this
-machine, collects a username and a password, applies the credential rules
-locally, and keeps the submit control disabled until both fields pass. A valid
-submit calls the Rust core, and a verified or freshly created account is handed
-to the composition root, which moves to the Home screen.
+machine, collects a username, a password and — for a new account — an IANA timezone,
+applies the credential rules locally, and keeps the submit control disabled
+until the fields pass. A valid submit calls the Rust core, and a verified or
+freshly created account is handed to the composition root, which moves to the
+Home screen.
 
 The feature also owns the UI-side gateway for the account commands.
 
@@ -35,13 +36,15 @@ They are mirrored by `api/types.ts` and wrapped by `api/client.ts`.
 | --- | --- | --- | --- |
 | command | `auth.list_users` | none | `{ ok: true, data: UserDto[] }` |
 | command | `auth.delete_user` | `{ request: { userId } }` | `{ ok: true, data: { userId } }` |
-| command | `auth.register_user` | `{ request: { username, password } }` | `{ ok: true, data: UserDto }` |
+| command | `auth.register_user` | `{ request: { username, password, timezone } }` | `{ ok: true, data: UserDto }` |
 | command | `auth.sign_in` | `{ request: { username, password } }` | `{ ok: true, data: UserDto }` |
 | event | — | none | — |
 
-`UserDto` is `{ id: string; username: string }`; `api/client.ts` maps it to the
-`SignedInUser` projection in `src/types/session.ts`. No filesystem path and no
-password material crosses the boundary.
+`UserDto` is `{ id: string; username: string; timezone: string }`;
+`api/client.ts` maps it to the `SignedInUser` projection in
+`src/types/session.ts`. The timezone is an IANA zone name selected when the
+account is created (ADR 0025). No filesystem path and no password material
+crosses the boundary.
 
 ## Error codes
 
@@ -54,6 +57,7 @@ thrown as `IpcError` by `src/lib/ipc`. The UI shows `message` verbatim
 | `auth.validation_failed` | A field rule failed; `detail` names the field |
 | `auth.username_taken` | The username already belongs to an account |
 | `auth.invalid_credentials` | Unknown username or wrong password |
+| `auth.account_not_found` | The account behind a bank request no longer exists |
 | `auth.password_hashing_failed` | The password could not be hashed or verified |
 | `auth.game_folder_unavailable` | The account folder could not be prepared |
 | `auth.user_deletion_failed` | The account row or game folder could not be deleted |
@@ -64,8 +68,8 @@ thrown as `IpcError` by `src/lib/ipc`. The UI shows `message` verbatim
 
 | State | Owner | Lifetime |
 | --- | --- | --- |
-| Account directory (id + username) | `hooks/useUserDirectory.ts` (local React state) | the mounted screen; re-read on every mount |
-| Typed username, typed password, touched fields | `hooks/useCredentialsForm.ts` (local React state) | the mounted screen |
+| Account directory (id, username and timezone) | `hooks/useUserDirectory.ts` (local React state) | the mounted screen; re-read on every mount |
+| Typed username, typed password, selected timezone, touched fields | `hooks/useCredentialsForm.ts` (local React state) | the mounted screen |
 | Submission in flight, last failure | `hooks/useStartAuthentication.ts` (local React state) | the mounted screen |
 
 No Zustand slice is created: nothing outside the screen reads this state, and
@@ -77,6 +81,7 @@ the signed-in account is owned by the composition root, not by the feature.
 | --- | --- |
 | Username must be non-empty after trimming | `model/validation.ts` (mirrored in Rust `domain/username.rs`) |
 | Password must be at least 8 characters | `model/validation.ts` (mirrored in Rust `domain/password.rs`) |
+| A new account requires a timezone; the list comes from the runtime's IANA zones and the detected zone is the initial choice | `model/timezone.ts`, `components/AuthScreen.tsx` (mirrored in Rust `domain/timezone.rs`) |
 | An error is shown only for a field the player has left | `hooks/useCredentialsForm.ts` |
 | A typed username that matches a listed account runs `auth.sign_in`; anything else runs `auth.register_user` | `hooks/useStartAuthentication.ts` |
 | Selecting a listed account fills the username, clears the password, and moves focus to the password field | `components/AuthScreen.tsx`, `hooks/useStartAuthentication.ts` |
@@ -96,7 +101,7 @@ the signed-in account is owned by the composition root, not by the feature.
 | --- | --- |
 | `components/` | `AuthScreen.tsx`, `DeleteUserDialog.tsx` — presentation |
 | `hooks/` | `useStartAuthentication.ts` (application service), `useUserDirectory.ts` (directory load and deletion), `useCredentialsForm.ts` (form state + derived validation); no JSX |
-| `model/` | `types.ts`, `validation.ts`, `failure.ts` — pure, framework-free |
+| `model/` | `types.ts`, `validation.ts`, `timezone.ts`, `failure.ts` — pure, framework-free |
 | `api/` | `types.ts` (DTO mirror), `client.ts` (command ids, `invokeCommand`, DTO → `SignedInUser`) |
 | `lib/` | `notifications.ts` — feature-local Ding action notification wrapper |
 | `__tests__/` | empty (`.gitkeep`) — populated only when tests are requested |

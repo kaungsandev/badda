@@ -2,11 +2,13 @@ use tauri::ipc::Invoke;
 use tauri::Wry;
 
 use crate::features::auth::commands;
+use crate::features::bank::commands as bank_commands;
 use crate::features::cafe::commands as cafe_commands;
 use crate::features::inventory::commands as inventory_commands;
 use crate::features::market::commands as market_commands;
 use crate::features::skills::commands as skills_commands;
 use crate::features::wallet::commands as wallet_commands;
+use crate::features::za::commands as za_commands;
 
 /// The single invoke handler Tauri allows, aggregating one entry per command
 /// of every feature.
@@ -35,6 +37,19 @@ pub fn handler() -> impl Fn(Invoke<Wry>) -> bool + Send + Sync + 'static {
         market_commands::list_products::list_products,
         market_commands::purchase::purchase,
         skills_commands::list_skills::list_skills,
-        skills_commands::learn_skill::learn_skill
+        skills_commands::learn_skill::learn_skill,
+        za_commands::play_dice::play_dice,
+        za_commands::deal_blackjack::deal_blackjack,
+        za_commands::get_blackjack_state::get_blackjack_state,
+        za_commands::hit_blackjack::hit_blackjack,
+        za_commands::stand_blackjack::stand_blackjack,
+        za_commands::double_blackjack::double_blackjack,
+        za_commands::split_blackjack::split_blackjack,
+        bank_commands::get_overview::get_overview,
+        bank_commands::deposit_regular::deposit_regular,
+        bank_commands::withdraw_regular::withdraw_regular,
+        bank_commands::open_fixed::open_fixed,
+        bank_commands::borrow_loan::borrow_loan,
+        bank_commands::repay_loan::repay_loan
     ]
 }

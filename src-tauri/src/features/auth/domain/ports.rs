@@ -17,6 +17,10 @@ pub trait UserRepository: Send + Sync {
 
     fn find_by_username(&self, username: &Username) -> AppResult<Option<User>>;
 
+    /// One account by identity. Used to read the timezone the bank needs
+    /// (ADR 0025).
+    fn find_by_id(&self, id: &UserId) -> AppResult<Option<User>>;
+
     /// Every stored account, ordered by username.
     fn list(&self) -> AppResult<Vec<User>>;
 

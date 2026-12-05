@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { ChevronRight, Eye, EyeOff, LogIn, Trash2 } from 'lucide-react'
 
 import { Avatar } from '@/components/ui/Avatar'
@@ -14,6 +14,7 @@ import './AuthScreen.css'
 
 import { DeleteUserDialog } from './DeleteUserDialog'
 import { useStartAuthentication } from '../hooks/useStartAuthentication'
+import { timezoneOptions } from '../model/timezone'
 import { MIN_PASSWORD_LENGTH } from '../model/validation'
 
 /**
@@ -43,6 +44,9 @@ export function AuthScreen({ onAuthenticated }: ScreenProps) {
     markTouched,
     submit,
   } = useStartAuthentication({ onAuthenticated })
+
+  const zones = useMemo(() => timezoneOptions(), [])
+  const isCreatingAccount = selectedUserId === null
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-6 py-12 text-foreground">
@@ -170,6 +174,41 @@ export function AuthScreen({ onAuthenticated }: ScreenProps) {
                 </p>
               ) : null}
             </div>
+
+            {isCreatingAccount ? (
+              <div className="grid gap-2">
+                <Label htmlFor="timezone">Timezone</Label>
+                <select
+                  id="timezone"
+                  name="timezone"
+                  className={cn(
+                    'flex h-9 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs outline-none transition-[color,box-shadow] md:text-sm dark:bg-input/30',
+                    'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                    'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
+                  )}
+                  value={credentials.timezone}
+                  onChange={(event) => setField('timezone', event.target.value)}
+                  onBlur={() => markTouched('timezone')}
+                  aria-invalid={visibleErrors.timezone ? true : undefined}
+                  aria-describedby={visibleErrors.timezone ? 'timezone-error' : 'timezone-hint'}
+                >
+                  {zones.map((zone) => (
+                    <option key={zone} value={zone}>
+                      {zone.replace(/_/g, ' ')}
+                    </option>
+                  ))}
+                </select>
+                {visibleErrors.timezone ? (
+                  <p id="timezone-error" className="text-sm text-destructive">
+                    {visibleErrors.timezone}
+                  </p>
+                ) : (
+                  <p id="timezone-hint" className="text-xs text-muted-foreground">
+                    Stored with the account. Daily interest is credited at your local midnight.
+                  </p>
+                )}
+              </div>
+            ) : null}
 
             {failure ? (
               <p role="alert" className="text-sm text-destructive">

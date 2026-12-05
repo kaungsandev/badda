@@ -1,13 +1,18 @@
 import { useMemo, useState } from 'react'
 
 import type { CredentialErrors, CredentialField, Credentials } from '../model/types'
+import { detectTimezone } from '../model/timezone'
 import { validateCredentials } from '../model/validation'
 
 type TouchedFields = Record<CredentialField, boolean>
 
-const INITIAL_CREDENTIALS: Credentials = { username: '', password: '' }
+function initialCredentials(): Credentials {
+  return { username: '', password: '', timezone: detectTimezone() }
+}
 
-const INITIAL_TOUCHED: TouchedFields = { username: false, password: false }
+function initialTouched(): TouchedFields {
+  return { username: false, password: false, timezone: false }
+}
 
 /**
  * Form orchestration for the start page: holds what was typed, derives the
@@ -15,14 +20,15 @@ const INITIAL_TOUCHED: TouchedFields = { username: false, password: false }
  * already left.
  */
 export function useCredentialsForm() {
-  const [credentials, setCredentials] = useState<Credentials>(INITIAL_CREDENTIALS)
-  const [touched, setTouched] = useState<TouchedFields>(INITIAL_TOUCHED)
+  const [credentials, setCredentials] = useState<Credentials>(initialCredentials)
+  const [touched, setTouched] = useState<TouchedFields>(initialTouched)
 
   const validation = useMemo(() => validateCredentials(credentials), [credentials])
 
   const visibleErrors: CredentialErrors = {
     username: touched.username ? validation.errors.username : null,
     password: touched.password ? validation.errors.password : null,
+    timezone: touched.timezone ? validation.errors.timezone : null,
   }
 
   function setField(field: CredentialField, value: string): void {
@@ -34,8 +40,8 @@ export function useCredentialsForm() {
   }
 
   function reset(): void {
-    setCredentials(INITIAL_CREDENTIALS)
-    setTouched(INITIAL_TOUCHED)
+    setCredentials(initialCredentials())
+    setTouched(initialTouched())
   }
 
   return {

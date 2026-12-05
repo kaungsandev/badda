@@ -5,7 +5,7 @@ import type { SignedInUser } from './session'
  * screens that ask to move between them. The registry itself lives in
  * `src/app/router/index.ts`; this file only names the destinations.
  */
-export type AppRouteId = 'auth' | 'home' | 'market'
+export type AppRouteId = 'auth' | 'home' | 'bank' | 'market' | 'za'
 
 /**
  * Props every screen receives from the composition root.

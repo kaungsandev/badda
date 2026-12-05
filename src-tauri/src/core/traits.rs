@@ -9,25 +9,35 @@ use crate::core::result::AppResult;
 /// import of `features::auth`.
 pub trait AuthPort: Send + Sync {
     /// Create a new account and its game folder.
-    fn register(&self, username: &str, password: &str) -> AppResult<AuthenticatedUser>;
+    fn register(
+        &self,
+        username: &str,
+        password: &str,
+        timezone: &str,
+    ) -> AppResult<AuthenticatedUser>;
 
     /// Verify an existing account's credentials.
     fn sign_in(&self, username: &str, password: &str) -> AppResult<AuthenticatedUser>;
 
+    /// The IANA timezone stored on one account. Used by the bank to decide the
+    /// local day; the caller never supplies the timezone itself.
+    fn timezone(&self, user_id: &str) -> AppResult<String>;
+
     /// Every stored account, ordered by username. Carries no credential
-    /// material: identity and display name only.
+    /// material: identity, display name and timezone only.
     fn list_users(&self) -> AppResult<Vec<AuthenticatedUser>>;
 
     /// Permanently removes an account and its game folder; returns its UUID.
     fn delete_user(&self, user_id: &str) -> AppResult<String>;
 }
 
-/// What a successful credential operation yields: the account identity and
-/// its display name. Deliberately no filesystem path (§7).
+/// What a successful credential operation yields: the account identity, its
+/// display name and its IANA timezone. Deliberately no filesystem path (§7).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuthenticatedUser {
     pub id: String,
     pub username: String,
+    pub timezone: String,
 }
 
 /// One ordered step of building a cafe cup (ADR 0014).
@@ -83,15 +93,20 @@ pub trait WalletPort: Send + Sync {
 
     /// Adds `amount` to the account and returns the new balance.
     ///
-    /// Callers: the cafe at shift close (ADR 0015) and the market when a
-    /// granted item could not be stored (ADR 0016). No command exposes it.
+    /// Callers: the cafe at shift close (ADR 0015), za dice returns (ADR 0024),
+    /// za blackjack settlement and refunds (ADR 0026), the bank on a withdrawal
+    /// (ADR 0025), and the market when a granted item could not be stored
+    /// (ADR 0016). No command exposes it.
     fn credit(&self, user_id: &str, amount: u64) -> AppResult<u64>;
 
     /// Removes `amount` from the account and returns the new balance.
     ///
     /// One conditional statement decides affordability; a short balance answers
-    /// `wallet.insufficient_funds`. Called only by the market purchase service
-    /// (ADR 0016). No command exposes it.
+    /// `wallet.insufficient_funds`. Called by the market purchase service, the
+    /// skills learning service, the za dice service, the za blackjack deal,
+    /// double and split paths, and the bank deposit and fixed-opening paths
+    /// (ADR 0016, ADR 0022, ADR 0024, ADR 0025, ADR 0026). No command exposes
+    /// it.
     fn spend(&self, user_id: &str, amount: u64) -> AppResult<u64>;
 }
 

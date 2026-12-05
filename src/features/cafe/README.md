@@ -115,11 +115,12 @@ instead of the full failure message.
 - "End shift early" calls `cafe.abandon_shift` and shows the halved payout.
   "Back to Home" only closes the screen.
 - The header plays `/cafe/audio/cafe-bgm.mp3` on open and loops it while the
-  Cafe screen is mounted. Only the music icon is shown until it is hovered,
-  focused or clicked; that reveals the status, volume slider and play/stop
-  control. The icon pulses while playing. Volume starts at 1 and applies to
-  the audio element immediately. Stopping rewinds the track. Leaving the Cafe
-  pauses it. A refused autoplay leaves the control stopped and usable.
+  Cafe screen is mounted. The full music control — pulsing icon, status,
+  volume slider and play/stop button — is always visible in a right-aligned
+  column above the Home and End shift early buttons. Volume starts at 1 and
+  applies to the audio element immediately. Stopping rewinds the track.
+  Leaving the Cafe pauses it. A refused autoplay leaves the control stopped
+  and usable.
 - The payout is credited to the shift owner's wallet by the core when the shift
   closes, whether it ran out or was ended early. The screen shows the amount; it
   never writes the balance.

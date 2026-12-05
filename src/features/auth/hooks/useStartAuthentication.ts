@@ -73,6 +73,7 @@ export function useStartAuthentication({ onAuthenticated }: StartAuthenticationO
     const credentials: Credentials = {
       username: typedUsername,
       password: form.credentials.password,
+      timezone: form.credentials.timezone,
     }
     const isSigningIn = selectedUser !== null
     const notificationId = startActionNotification(

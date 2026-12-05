@@ -6,7 +6,9 @@ use crate::core::error::AppError;
 use crate::core::ids::UserId;
 use crate::core::result::AppResult;
 
-use crate::features::auth::domain::{PasswordHash, User, UserRepository, Username};
+use crate::features::auth::domain::{
+    PasswordHash, Timezone, User, UserRepository, Username,
+};
 
 /// SQLite implementation of `UserRepository` (D9).
 ///
@@ -38,11 +40,13 @@ impl UserRepository for SqliteUserRepository {
 
         connection
             .execute(
-                "INSERT INTO users (id, username, password_hash) VALUES (?1, ?2, ?3)",
+                "INSERT INTO users (id, username, password_hash, timezone)
+                 VALUES (?1, ?2, ?3, ?4)",
                 params![
                     user.id().as_str(),
                     user.username().as_str(),
-                    user.password_hash().as_str()
+                    user.password_hash().as_str(),
+                    user.timezone().as_str()
                 ],
             )
             .map_err(|error| {
@@ -62,13 +66,14 @@ impl UserRepository for SqliteUserRepository {
 
         let row = connection
             .query_row(
-                "SELECT id, username, password_hash FROM users WHERE username = ?1",
+                "SELECT id, username, password_hash, timezone FROM users WHERE username = ?1",
                 params![username.as_str()],
                 |row| {
                     let id: String = row.get(0)?;
                     let username: String = row.get(1)?;
                     let password_hash: String = row.get(2)?;
-                    Ok((id, username, password_hash))
+                    let timezone: String = row.get(3)?;
+                    Ok((id, username, password_hash, timezone))
                 },
             )
             .optional()
@@ -78,10 +83,43 @@ impl UserRepository for SqliteUserRepository {
             })?;
 
         match row {
-            Some((id, username, password_hash)) => Ok(Some(User::new(
+            Some((id, username, password_hash, timezone)) => Ok(Some(User::new(
                 UserId::parse(&id)?,
                 Username::restore(username),
                 PasswordHash::new(password_hash),
+                Timezone::restore(timezone),
+            ))),
+            None => Ok(None),
+        }
+    }
+
+    fn find_by_id(&self, id: &UserId) -> AppResult<Option<User>> {
+        let connection = self.connection()?;
+
+        let row = connection
+            .query_row(
+                "SELECT id, username, password_hash, timezone FROM users WHERE id = ?1",
+                params![id.as_str()],
+                |row| {
+                    let id: String = row.get(0)?;
+                    let username: String = row.get(1)?;
+                    let password_hash: String = row.get(2)?;
+                    let timezone: String = row.get(3)?;
+                    Ok((id, username, password_hash, timezone))
+                },
+            )
+            .optional()
+            .map_err(|error| {
+                tracing::error!(%error, "account lookup failed");
+                AppError::StorageUnavailable
+            })?;
+
+        match row {
+            Some((id, username, password_hash, timezone)) => Ok(Some(User::new(
+                UserId::parse(&id)?,
+                Username::restore(username),
+                PasswordHash::new(password_hash),
+                Timezone::restore(timezone),
             ))),
             None => Ok(None),
         }
@@ -91,7 +129,10 @@ impl UserRepository for SqliteUserRepository {
         let connection = self.connection()?;
 
         let mut statement = connection
-            .prepare("SELECT id, username, password_hash FROM users ORDER BY username ASC")
+            .prepare(
+                "SELECT id, username, password_hash, timezone
+                 FROM users ORDER BY username ASC",
+            )
             .map_err(|error| {
                 tracing::error!(%error, "account listing could not be prepared");
                 AppError::StorageUnavailable
@@ -102,7 +143,8 @@ impl UserRepository for SqliteUserRepository {
                 let id: String = row.get(0)?;
                 let username: String = row.get(1)?;
                 let password_hash: String = row.get(2)?;
-                Ok((id, username, password_hash))
+                let timezone: String = row.get(3)?;
+                Ok((id, username, password_hash, timezone))
             })
             .map_err(|error| {
                 tracing::error!(%error, "accounts could not be read");
@@ -112,7 +154,7 @@ impl UserRepository for SqliteUserRepository {
         let mut users = Vec::new();
 
         for row in rows {
-            let (id, username, password_hash) = row.map_err(|error| {
+            let (id, username, password_hash, timezone) = row.map_err(|error| {
                 tracing::error!(%error, "account row could not be read");
                 AppError::StorageUnavailable
             })?;
@@ -121,6 +163,7 @@ impl UserRepository for SqliteUserRepository {
                 UserId::parse(&id)?,
                 Username::restore(username),
                 PasswordHash::new(password_hash),
+                Timezone::restore(timezone),
             ));
         }
 

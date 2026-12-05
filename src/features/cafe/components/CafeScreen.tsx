@@ -86,35 +86,30 @@ function CafeLayout({
           </dl>
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col items-end gap-2">
           <CafeBackgroundMusic
             isPlaying={isMusicPlaying}
             volume={musicVolume}
             onToggle={onToggleMusic}
             onVolumeChange={onMusicVolumeChange}
           />
-          <span
-            className={`rounded-full px-3 py-1.5 text-[0.68rem] font-semibold ${
-              isRunning ? 'bg-primary/10 text-primary' : 'bg-secondary text-secondary-foreground'
-            }`}
-          >
-            {isRunning ? 'Playing' : shift ? 'Shift complete' : 'Ready to open'}
-          </span>
-          <Button type="button" variant="outline" onClick={onExit}>
-            <ArrowLeft aria-hidden="true" />
-            Home
-          </Button>
-          {isRunning ? (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isBusy}
-              onClick={onEndShiftEarly}
-            >
-              <Square aria-hidden="true" />
-              End shift early
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Button type="button" variant="outline" onClick={onExit}>
+              <ArrowLeft aria-hidden="true" />
+              Home
             </Button>
-          ) : null}
+            {isRunning ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isBusy}
+                onClick={onEndShiftEarly}
+              >
+                <Square aria-hidden="true" />
+                End shift early
+              </Button>
+            ) : null}
+          </div>
         </div>
       </header>
 

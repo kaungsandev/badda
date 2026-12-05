@@ -31,9 +31,14 @@ impl AuthState {
 }
 
 impl AuthPort for AuthState {
-    fn register(&self, username: &str, password: &str) -> AppResult<AuthenticatedUser> {
+    fn register(
+        &self,
+        username: &str,
+        password: &str,
+        timezone: &str,
+    ) -> AppResult<AuthenticatedUser> {
         self.service
-            .register(username, password)
+            .register(username, password, timezone)
             .map(to_authenticated_user)
     }
 
@@ -41,6 +46,10 @@ impl AuthPort for AuthState {
         self.service
             .sign_in(username, password)
             .map(to_authenticated_user)
+    }
+
+    fn timezone(&self, user_id: &str) -> AppResult<String> {
+        self.service.timezone(user_id)
     }
 
     fn list_users(&self) -> AppResult<Vec<AuthenticatedUser>> {
@@ -60,6 +69,7 @@ fn to_authenticated_user(user: User) -> AuthenticatedUser {
     AuthenticatedUser {
         id: user.id().as_str().to_owned(),
         username: user.username().as_str().to_owned(),
+        timezone: user.timezone().as_str().to_owned(),
     }
 }
 

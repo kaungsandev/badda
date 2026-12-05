@@ -28,6 +28,9 @@ A decision is changed by adding a new ADR that supersedes the old one — never 
 | 0021 | PayoutPercent: cafe payout-rate effect target | accepted |
 | 0022 | Wallet spend callers: market purchases and skill learning | accepted (supersedes ADR-0016) |
 | 0023 | Skills: a learnable catalogue with unbounded levels | accepted |
+| 0024 | Za dice game: core-owned dice, wallet stakes and fixed multipliers | accepted |
+| 0025 | Bank: regular saving, fixed saving, loans and local-day accrual | accepted |
+| 0026 | Za blackjack game: in-memory hand, split/double, dealer rules and wallet settlement | accepted |
 
 ## Format
 

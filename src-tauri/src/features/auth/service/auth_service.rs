@@ -5,7 +5,7 @@ use crate::core::ids::UserId;
 use crate::core::result::AppResult;
 
 use crate::features::auth::domain::{
-    GameFolderStore, Password, PasswordHasher, User, UserRepository, Username,
+    GameFolderStore, Password, PasswordHasher, Timezone, User, UserRepository, Username,
 };
 
 /// Use cases of the `auth` feature: one method per command (ADR 0007).
@@ -37,12 +37,18 @@ impl AuthService {
     /// conflicts. If the folder cannot be created, the row and any partial
     /// folder are removed and the folder error is returned — a player never
     /// exists without the folder that holds their data.
-    pub fn register(&self, raw_username: &str, raw_password: &str) -> AppResult<User> {
+    pub fn register(
+        &self,
+        raw_username: &str,
+        raw_password: &str,
+        raw_timezone: &str,
+    ) -> AppResult<User> {
         let username = Username::parse(raw_username)?;
         let password = Password::parse(raw_password)?;
+        let timezone = Timezone::parse(raw_timezone)?;
         let password_hash = self.passwords.hash(&password)?;
 
-        let user = User::new(UserId::generate(), username, password_hash);
+        let user = User::new(UserId::generate(), username, password_hash, timezone);
 
         self.users.insert(&user)?;
 
@@ -92,6 +98,21 @@ impl AuthService {
     /// order, the caller decides what to do with the list.
     pub fn list_users(&self) -> AppResult<Vec<User>> {
         self.users.list()
+    }
+
+    /// The IANA timezone of one account (ADR 0025).
+    ///
+    /// The bank calls this through `AuthPort`; a missing row means the account
+    /// the request named no longer exists.
+    pub fn timezone(&self, raw_user_id: &str) -> AppResult<String> {
+        let user_id = UserId::parse(raw_user_id)?;
+
+        let user = self
+            .users
+            .find_by_id(&user_id)?
+            .ok_or(AppError::AccountNotFound)?;
+
+        Ok(user.timezone().as_str().to_owned())
     }
 
     /// Attempts to remove both resources even if one removal fails.
